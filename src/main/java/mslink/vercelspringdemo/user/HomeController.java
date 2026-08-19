@@ -1,7 +1,10 @@
 package mslink.vercelspringdemo.user;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import mslink.vercelspringdemo.config.DatabaseInitializer;
+import mslink.vercelspringdemo.config.VercelOidcTokenSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -15,9 +18,14 @@ public class HomeController {
     private static final Logger log = LoggerFactory.getLogger(HomeController.class);
 
     private final UserRepository users;
+    private final DatabaseInitializer databaseInitializer;
+    private final VercelOidcTokenSource oidcTokenSource;
 
-    HomeController(UserRepository users) {
+    HomeController(UserRepository users, DatabaseInitializer databaseInitializer,
+            VercelOidcTokenSource oidcTokenSource) {
         this.users = users;
+        this.databaseInitializer = databaseInitializer;
+        this.oidcTokenSource = oidcTokenSource;
     }
 
     @GetMapping("/")
@@ -27,6 +35,7 @@ public class HomeController {
             return "index";
         }
         try {
+            databaseInitializer.ensureInitialized();
             model.addAttribute("status", "ok");
             model.addAttribute("users", users.findAll());
             model.addAttribute("serverVersion", shortVersion(users.serverVersion()));
@@ -35,7 +44,7 @@ public class HomeController {
             // than turn into an opaque 500 in the Vercel logs.
             log.error("Failed to read users", e);
             model.addAttribute("status", "error");
-            model.addAttribute("error", e.getMessage());
+            model.addAttribute("error", describe(e));
         }
         return "index";
     }
@@ -43,13 +52,36 @@ public class HomeController {
     @GetMapping("/api/users")
     @ResponseBody
     public List<User> apiUsers() {
+        databaseInitializer.ensureInitialized();
         return users.findAll();
     }
 
     @GetMapping("/api/health")
     @ResponseBody
     public Map<String, Object> health() {
-        return Map.of("status", "up", "databaseConfigured", users.isDatabaseConfigured());
+        Map<String, Object> health = new LinkedHashMap<>();
+        health.put("status", "up");
+        health.put("databaseConfigured", users.isDatabaseConfigured());
+        health.put("oidcTokenAvailable", oidcTokenSource.hasToken());
+        return health;
+    }
+
+    /**
+     * The useful part of an STS or JDBC failure is usually in a nested cause, so the whole chain is
+     * flattened into the message shown on the page.
+     */
+    private static String describe(Throwable error) {
+        StringBuilder message = new StringBuilder();
+        for (Throwable current = error; current != null; current = current.getCause()) {
+            if (!message.isEmpty()) {
+                message.append("\n  caused by: ");
+            }
+            message.append(current.getClass().getSimpleName()).append(": ").append(current.getMessage());
+            if (current.getCause() == current) {
+                break;
+            }
+        }
+        return message.toString();
     }
 
     /** {@code select version()} returns a long banner; the first three words are enough. */

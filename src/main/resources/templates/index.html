@@ -35,7 +35,8 @@
 
 <div th:if="${status == 'error'}" class="notice notice-error">
     <strong>데이터베이스 조회에 실패했습니다.</strong>
-    <p style="margin:.5rem 0 0" th:text="${error}">error</p>
+    <p style="margin:.5rem 0 0; white-space:pre-line; font-family:ui-monospace,Menlo,monospace; font-size:.8rem"
+       th:text="${error}">error</p>
 </div>
 
 <table th:if="${status == 'ok'}">

@@ -18,10 +18,19 @@ repositories {
     mavenCentral()
 }
 
+ext {
+    awsSdkVersion = '2.46.7'
+}
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    // Vercel's AWS Marketplace Postgres uses RDS IAM auth instead of a password: the Vercel OIDC
+    // token is exchanged for AWS credentials via STS, which then sign a short-lived RDS auth token.
+    implementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
+    implementation 'software.amazon.awssdk:sts'
+    implementation 'software.amazon.awssdk:rds'
     compileOnly 'org.projectlombok:lombok'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     runtimeOnly 'org.postgresql:postgresql'
