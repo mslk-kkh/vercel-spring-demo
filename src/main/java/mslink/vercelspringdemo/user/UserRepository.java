@@ -14,10 +14,10 @@ import org.springframework.stereotype.Repository;
 public class UserRepository {
 
     private static final RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(
-            rs.getLong("id"),
-            rs.getString("name"),
+            rs.getInt("user_id"),
+            rs.getString("username"),
             rs.getString("email"),
-            rs.getObject("created_at", java.time.OffsetDateTime.class));
+            rs.getObject("created_at", java.time.LocalDateTime.class));
 
     private final ObjectProvider<JdbcTemplate> jdbcTemplate;
 
@@ -35,7 +35,8 @@ public class UserRepository {
             throw new IllegalStateException("No database is connected to this deployment");
         }
         return template.query(
-                "select id, name, email, created_at from users order by id", ROW_MAPPER);
+                "select user_id, username, email, created_at from public.users order by user_id",
+                ROW_MAPPER);
     }
 
     /** Round-trips to the database so the index page can report the live connection state. */

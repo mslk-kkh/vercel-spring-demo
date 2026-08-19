@@ -1,10 +1,11 @@
 package mslink.vercelspringdemo.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public record User(long id, String name, String email, OffsetDateTime createdAt) {
+/** Maps {@code public.users(user_id int4, username varchar, email varchar, created_at timestamp)}. */
+public record User(int userId, String username, String email, LocalDateTime createdAt) {
 
     private static final DateTimeFormatter DISPLAY_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");

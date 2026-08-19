@@ -22,8 +22,18 @@ Vercel Container Registry에 푸시한 뒤 모든 트래픽을 그 컨테이너�
 3. **재배포** — 환경변수는 빌드/런타임 시작 시점에 주입되므로, DB 연결 후 한 번 재배포합니다.
 4. 인덱스 페이지 접속 → `users` 테이블 3건이 보이면 성공.
 
-`schema.sql`과 `data.sql`이 매 부팅마다 실행되며 둘 다 멱등(`if not exists`,
-`on conflict do nothing`)이라 별도 마이그레이션 없이 첫 배포에서 테이블이 생성됩니다.
+## users 테이블
+
+```
+public.users(user_id int4, username varchar, email varchar, created_at timestamp)
+```
+
+`schema.sql`은 `create table if not exists`라 **이미 있는 테이블은 건드리지 않습니다.**
+빈 DB로 처음 배포할 때만 위 스키마로 생성됩니다.
+`data.sql`은 테이블이 완전히 비어 있을 때만 데모 3건을 넣습니다(`where not exists`).
+기존 데이터가 있으면 아무것도 하지 않습니다.
+
+`created_at`은 timezone 없는 `timestamp`이므로 Java 쪽에서 `LocalDateTime`으로 매핑합니다.
 
 ## 엔드포인트
 

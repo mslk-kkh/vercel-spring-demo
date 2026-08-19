@@ -41,16 +41,16 @@
 <table th:if="${status == 'ok'}">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Created at</th>
+        <th>user_id</th>
+        <th>username</th>
+        <th>email</th>
+        <th>created_at</th>
     </tr>
     </thead>
     <tbody>
     <tr th:each="user : ${users}">
-        <td th:text="${user.id()}">1</td>
-        <td th:text="${user.name()}">이름</td>
+        <td th:text="${user.userId()}">1</td>
+        <td th:text="${user.username()}">이름</td>
         <td th:text="${user.email()}">email</td>
         <td th:text="${user.displayCreatedAt()}">date</td>
     </tr>
