@@ -38,6 +38,12 @@ public class DataSourceConfig {
         config.setMaximumPoolSize(Integer.parseInt(environment.getProperty("DB_POOL_SIZE", "5")));
         config.setMinimumIdle(0);
         config.setIdleTimeout(30_000);
+        config.setConnectionTimeout(10_000);
+        // Critical on Vercel: with Hikari's default fail-fast, an unreachable database aborts
+        // startup, the container exits without ever binding its port, and every request returns
+        // INTERNAL_FUNCTION_INVOCATION_FAILED with no usable error. Connecting lazily instead lets
+        // the container come up and surface the real failure on the page and in the logs.
+        config.setInitializationFailTimeout(-1);
         return new HikariDataSource(config);
     }
 }
