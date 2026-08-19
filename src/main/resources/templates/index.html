@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vercel Spring Demo</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+            max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem; line-height: 1.6;
+        }
+        h1 { margin-bottom: .25rem; font-size: 1.6rem; }
+        .meta { color: #6b7280; font-size: .875rem; margin-top: 0; }
+        table { border-collapse: collapse; width: 100%; margin-top: 1.5rem; font-size: .95rem; }
+        th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #e5e7eb44; }
+        th { font-weight: 600; color: #6b7280; font-size: .8rem; text-transform: uppercase; }
+        .notice { padding: 1rem 1.25rem; border-radius: .5rem; margin-top: 1.5rem; }
+        .notice-warn { background: #fef3c7; color: #78350f; }
+        .notice-error { background: #fee2e2; color: #7f1d1d; }
+        code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .875em; }
+    </style>
+</head>
+<body>
+<h1>Vercel Spring Demo</h1>
+<p class="meta" th:if="${serverVersion}" th:text="'connected to ' + ${serverVersion}">connected</p>
+
+<div th:if="${status == 'not-configured'}" class="notice notice-warn">
+    <strong>데이터베이스가 연결되지 않았습니다.</strong>
+    <p style="margin:.5rem 0 0">
+        Vercel 프로젝트의 Storage 탭에서 Marketplace Postgres를 연결한 뒤 재배포하세요.
+        연결되면 <code>DATABASE_URL</code> 환경변수가 자동으로 주입됩니다.
+    </p>
+</div>
+
+<div th:if="${status == 'error'}" class="notice notice-error">
+    <strong>데이터베이스 조회에 실패했습니다.</strong>
+    <p style="margin:.5rem 0 0" th:text="${error}">error</p>
+</div>
+
+<table th:if="${status == 'ok'}">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Created at</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="user : ${users}">
+        <td th:text="${user.id()}">1</td>
+        <td th:text="${user.name()}">이름</td>
+        <td th:text="${user.email()}">email</td>
+        <td th:text="${user.displayCreatedAt()}">date</td>
+    </tr>
+    <tr th:if="${users.isEmpty()}">
+        <td colspan="4">users 테이블이 비어 있습니다.</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
